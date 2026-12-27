@@ -15,6 +15,7 @@ AppKeeper checks `brew outdated` against a curated, in-repo database of where re
 - Fetches release notes for outdated packages from GitHub, GitLab, Gitea, Sparkle appcasts, JetBrains, and several vendor-specific sources
 - Falls back to the cask's own installed app - its bundled `ReleaseNotes.html`, or the Sparkle feed named by its `Info.plist` - for vendors that publish no changelog anywhere else (Proton Drive, ProtonVPN, Telegram)
 - Checks more than Homebrew: set `sources` to `brew`, `dotnet` or both, and global .NET tools are compared against NuGet, with release notes from the forge their package names
+- Upgrades and cleans up when you ask: `appkeep up` lists what is outdated, asks, then upgrades exactly that list; `appkeep tidy` removes unused Homebrew dependencies and old downloads. Both have `--dry-run`. The daily run never upgrades anything
 - Shows drift in the tools your repos pin: `appkeep pins` compares every `dotnet-tools.json` under your repo folders with NuGet's newest stable version (a report only, nothing is archived)
 - Archives one Markdown file per package, named for its source (e.g. `[brew] node (formula) - 23.0.0.md`, `[dotnet] csharpier (dotnetTool) - 1.4.2.md`)
 - Prunes archives for packages that have since been upgraded or added to the skip list - always to Trash, never deleted outright
@@ -133,6 +134,29 @@ csharpier - newest 1.4.2
 ```
 
 It is a report, not part of the daily run: a pin is a decision, cleared by a pull request in its own repo, so it never lands in the archive folder. Prereleases are ignored, and a NuGet lookup that fails shows that tool's newest version as unknown rather than failing the report. Dependabot covers `.config/dotnet-tools.json` only, so a manifest at the repo root is one it never sees.
+
+### Up and tidy
+
+```
+appkeep up
+appkeep tidy
+```
+
+`up` lists what is outdated in the enabled sources, exactly as a normal run does, and asks before changing anything:
+
+```
+Outdated (2):
+  ffmpeg (formula)        8.0 -> 8.0.1
+  csharpier (dotnetTool)  1.4.0 -> 1.4.1
+
+Upgrade these 2 packages? [y/N]
+```
+
+Only the listed packages are upgraded: formulae with `brew upgrade --formula`, casks with `brew upgrade --cask --greedy`, then `brew doctor`, and each .NET tool with `dotnet tool update --global`. Anything but `y` or `yes` is a no, so a non-interactive run never upgrades unless you pass `--yes`. `--dry-run` prints the commands instead of running them. A failed step does not stop the others, but makes the run exit non-zero; `brew doctor` warnings are reported without failing the run. `up` does not run `brew update` and fetches no notes: run `appkeep --update` first and read the notes, then upgrade.
+
+`tidy` runs `brew autoremove`, then `brew cleanup --prune=all -s`, without asking. `appkeep tidy --dry-run` runs both with Homebrew's own `--dry-run`, so it shows what would be removed. Global .NET tools have nothing to tidy.
+
+`up` can upgrade AppKeeper itself: Homebrew installs the new version next to the running one, and the running process finishes normally.
 
 ### Options
 

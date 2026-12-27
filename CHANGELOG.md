@@ -8,6 +8,11 @@ The release workflow reads the section matching the tag it is building, and fail
 
 ## [Unreleased]
 
+### Added
+
+- `appkeep up` lists what is outdated in the enabled sources, asks, then upgrades exactly those packages: formulae and casks with `brew upgrade` (followed by `brew doctor`), .NET tools with `dotnet tool update --global`. `--yes` skips the question, `--dry-run` prints the commands without running them. A failed step does not stop the rest but makes the run exit non-zero. The daily run still never upgrades anything.
+- `appkeep tidy` runs `brew autoremove` and `brew cleanup --prune=all -s`; `--dry-run` shows what would be removed, using Homebrew's own dry run.
+
 ### Changed
 
 - Renamed from Upkeepinator to AppKeeper. The formula is `appkeeper` and the command it installs is `appkeep` (was `upkeep`). The repository moves to `Duracell1989/appkeeper`; GitHub redirects the old URL.

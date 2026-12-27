@@ -12,10 +12,15 @@ enum CommandDispatch {
         case root(AppKeepCommand)
         /// Needs the network, so `main.swift` awaits it instead of calling `run()`.
         case pins(PinsCommand)
+        /// Needs the network too, to list what is outdated before asking.
+        case up(UpCommand)
+        case tidy(TidyCommand)
     }
 
     static func dispatch(for parsed: ParsableCommand) -> Dispatch {
         if let pins = parsed as? PinsCommand { return .pins(pins) }
+        if let up = parsed as? UpCommand { return .up(up) }
+        if let tidy = parsed as? TidyCommand { return .tidy(tidy) }
         guard let root = parsed as? AppKeepCommand else { return .auxiliary(parsed) }
         return .root(root)
     }
