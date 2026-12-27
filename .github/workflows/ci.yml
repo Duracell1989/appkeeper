@@ -24,7 +24,7 @@ jobs:
       - name: Export coverage (lcov)
         run: |
           xcrun llvm-cov export \
-            .build/debug/upkeepinatorPackageTests.xctest/Contents/MacOS/upkeepinatorPackageTests \
+            .build/debug/appkeeperPackageTests.xctest/Contents/MacOS/appkeeperPackageTests \
             -instr-profile .build/debug/codecov/default.profdata \
             -format lcov > coverage.lcov
 
@@ -43,7 +43,7 @@ jobs:
       #   with:
       #     args: >
       #       -Dsonar.organization=<org>
-      #       -Dsonar.projectKey=Duracell1989_upkeepinator
+      #       -Dsonar.projectKey=Duracell1989_appkeeper
       #       -Dsonar.sources=Sources
       #       -Dsonar.tests=Tests
       #       -Dsonar.coverageReportPaths=coverage.lcov

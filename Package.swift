@@ -2,11 +2,11 @@
 import PackageDescription
 
 let package = Package(
-    name: "upkeepinator",
+    name: "appkeeper",
     platforms: [.macOS(.v14)],
     products: [
-        .executable(name: "upkeep", targets: ["Upkeepinator"]),
-        .executable(name: "UpkeepinatorNotify", targets: ["UpkeepinatorNotify"]),
+        .executable(name: "appkeep", targets: ["AppKeeper"]),
+        .executable(name: "AppKeeperNotify", targets: ["AppKeeperNotify"]),
     ],
     dependencies: [
         .package(url: "https://github.com/apple/swift-argument-parser.git", from: "1.5.0")
@@ -14,26 +14,26 @@ let package = Package(
     targets: [
         .target(name: "NotifierIPC"),
         .executableTarget(
-            name: "Upkeepinator",
+            name: "AppKeeper",
             dependencies: [
                 "NotifierIPC",
                 .product(name: "ArgumentParser", package: "swift-argument-parser"),
             ],
             swiftSettings: [.unsafeFlags(["-warnings-as-errors"])]
         ),
-        // Resident notification agent - not `upkeep` itself, packaged into
-        // UpkeepinatorNotify.app by Scripts/build-notifier-app.sh. Kept in the
+        // Resident notification agent - not `appkeep` itself, packaged into
+        // AppKeeperNotify.app by Scripts/build-notifier-app.sh. Kept in the
         // same package rather than a second repo: it shares NotifierIPC, the
         // icon assets, and the release/tag cadence with the CLI. See Phase 8
         // in the plan doc.
         .executableTarget(
-            name: "UpkeepinatorNotify",
+            name: "AppKeeperNotify",
             dependencies: ["NotifierIPC"],
             swiftSettings: [.unsafeFlags(["-warnings-as-errors"])]
         ),
         .testTarget(
-            name: "UpkeepinatorTests",
-            dependencies: ["Upkeepinator"],
+            name: "AppKeeperTests",
+            dependencies: ["AppKeeper"],
             resources: [.copy("Fixtures")]
         ),
     ]

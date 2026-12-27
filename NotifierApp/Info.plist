@@ -3,13 +3,13 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleExecutable</key>
-	<string>UpkeepinatorNotify</string>
+	<string>AppKeeperNotify</string>
 	<key>CFBundleIdentifier</key>
-	<string>dev.b89.upkeepinator.notifier</string>
+	<string>dev.b89.appkeeper.notifier</string>
 	<key>CFBundleName</key>
-	<string>UpkeepinatorNotify</string>
+	<string>AppKeeperNotify</string>
 	<key>CFBundleDisplayName</key>
-	<string>Upkeepinator Notify</string>
+	<string>AppKeeper Notify</string>
 	<key>CFBundleIconFile</key>
 	<string>AppIcon</string>
 	<key>CFBundlePackageType</key>

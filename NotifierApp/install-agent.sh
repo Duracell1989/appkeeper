@@ -1,7 +1,7 @@
 #!/bin/sh
 # Registers the resident notifier agent with launchd at cask install time.
 #
-# This ships inside UpkeepinatorNotify.zip rather than living in the cask,
+# This ships inside AppKeeperNotify.zip rather than living in the cask,
 # because the cask itself cannot do it: `postflight_steps` run inside a sandbox
 # and launchd refuses job submission from any sandboxed process - even
 # `sandbox-exec -p '(version 1)(allow default)'` fails with `Bootstrap failed:
@@ -14,29 +14,31 @@
 # launchd throttle interval later. Verified, not assumed.
 #
 # It never fails the install. A refused bootstrap costs notifications until
-# upkeep's own `NotifierAgentActivation` retries on its next run; an
+# appkeep's own `NotifierAgentActivation` retries on its next run; an
 # aborted cask install would cost the app itself.
 
 set -eu
 
-label="dev.b89.upkeepinator.notifier"
-program="${1:-/Applications/UpkeepinatorNotify.app/Contents/MacOS/UpkeepinatorNotify}"
+label="dev.b89.appkeeper.notifier"
+program="${1:-/Applications/AppKeeperNotify.app/Contents/MacOS/AppKeeperNotify}"
 plist="$HOME/Library/LaunchAgents/$label.plist"
 # The domain target has to name a numeric uid - `gui/ben` is rejected, only
 # `gui/501` is accepted - and no cask install-step token expands to one, which
 # is why this is a script and not a declarative step.
 domain="gui/$(/usr/bin/id -u)"
 
-# 0.23.0 renamed the tool from brewinator. A machine that had the old cask
-# still runs the old agent under the old label; unload it and move its plist to
-# the Trash so the two agents never both listen. Best-effort, like the rest.
-old_label="dev.b89.brewinator.notifier"
-old_plist="$HOME/Library/LaunchAgents/$old_label.plist"
-/bin/launchctl bootout "$domain/$old_label" 2>/dev/null || true
-if [ -f "$old_plist" ]; then
-  mkdir -p "$HOME/.Trash"
-  mv -f "$old_plist" "$HOME/.Trash/" || true
-fi
+# The tool was renamed twice: brewinator (until 0.22.0), then upkeepinator
+# (0.23.0). A machine that had an old cask still runs that agent under its old
+# label; unload it and move its plist to the Trash so two agents never both
+# listen. Best-effort, like the rest.
+for old_label in dev.b89.brewinator.notifier dev.b89.upkeepinator.notifier; do
+  old_plist="$HOME/Library/LaunchAgents/$old_label.plist"
+  /bin/launchctl bootout "$domain/$old_label" 2>/dev/null || true
+  if [ -f "$old_plist" ]; then
+    mkdir -p "$HOME/.Trash"
+    mv -f "$old_plist" "$HOME/.Trash/" || true
+  fi
+done
 
 mkdir -p "$HOME/Library/LaunchAgents"
 cat > "$plist" <<PLIST
@@ -68,5 +70,5 @@ PLIST
 if /bin/launchctl bootstrap "$domain" "$plist" 2>/dev/null; then
   echo "Loaded $label."
 else
-  echo "Could not load $label - upkeep will retry on its next run."
+  echo "Could not load $label - appkeep will retry on its next run."
 fi
