@@ -8,6 +8,8 @@ The release workflow reads the section matching the tag it is building, and fail
 
 ## [Unreleased]
 
+## [0.24.0] - 2026-12-27
+
 ### Added
 
 - `appkeep up` lists what is outdated in the enabled sources, asks, then upgrades exactly those packages: formulae and casks with `brew upgrade` (followed by `brew doctor`), .NET tools with `dotnet tool update --global`. `--yes` skips the question, `--dry-run` prints the commands without running them. A failed step does not stop the rest but makes the run exit non-zero. The daily run still never upgrades anything.
@@ -15,7 +17,7 @@ The release workflow reads the section matching the tag it is building, and fail
 
 ### Changed
 
-- Renamed from Upkeepinator to AppKeeper. The formula is `appkeeper` and the command it installs is `appkeep` (was `upkeep`). The repository moves to `Duracell1989/appkeeper`; GitHub redirects the old URL.
+- Renamed from Upkeepinator to AppKeeper. The formula is `appkeeper` and the command it installs is `appkeep` (was `upkeep`). The repository moved to `Duracell1989/appkeeper`; GitHub redirects the old URL.
 - The notifier is `AppKeeperNotify.app` from the `appkeeper-notifier` cask, with bundle ID and launchd label `dev.b89.appkeeper.notifier`. macOS treats it as a new app, so it asks for notification permission once more. Its install script unloads the old `dev.b89.upkeepinator.notifier` and `dev.b89.brewinator.notifier` agents and moves their plists to the Trash.
 - The tap renames both packages, so `brew update` moves an existing install to the new names. Nothing else migrates itself; on a machine that ran Upkeepinator:
   - Move the config: `mv ~/.config/upkeepinator ~/.config/appkeeper`. Without it, `appkeep` writes a fresh default config.

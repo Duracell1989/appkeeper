@@ -1,10 +1,10 @@
-![AppKeeper](https://raw.githubusercontent.com/Duracell1989/upkeepinator/main/assets/icon.png)
+![AppKeeper](https://raw.githubusercontent.com/Duracell1989/appkeeper/main/assets/icon.png)
 
 # AppKeeper
 
-Fetches and archives release notes for outdated Homebrew packages, so you never install an update blind.
+Fetches and archives release notes for outdated Homebrew packages and .NET tools, so you never install an update blind, and upgrades them when you say so.
 
-[![CI](https://github.com/Duracell1989/upkeepinator/actions/workflows/ci.yml/badge.svg)](https://github.com/Duracell1989/upkeepinator/actions/workflows/ci.yml)
+[![CI](https://github.com/Duracell1989/appkeeper/actions/workflows/ci.yml/badge.svg)](https://github.com/Duracell1989/appkeeper/actions/workflows/ci.yml)
 
 AppKeeper checks `brew outdated` against a curated, in-repo database of where release notes actually live for popular Homebrew formulae and casks - GitHub/GitLab/Gitea releases, Sparkle appcasts, JetBrains, and a handful of bespoke vendor sources (Firefox, VLC, ffmpeg, .NET SDK, NSS, SQLite, Claude Desktop, Obsidian, Windows App, Android Studio, and the GNU patch reports behind `bash`/`readline`) - then archives each package's notes as one Markdown file. Designed to run unattended once a day via `launchd`.
 
@@ -42,7 +42,7 @@ brew install appkeeper
 
 The formula is called `appkeeper`, and the command it installs is `appkeep`, so `brew list` shows the one and `which appkeep` finds the other. The config folder carries the formula's name: `~/.config/appkeeper/`.
 
-Upgrades follow the usual `brew upgrade` / `brew upgrade appkeeper`. What changed in each version is in [CHANGELOG.md](https://github.com/Duracell1989/upkeepinator/blob/main/CHANGELOG.md).
+Upgrades follow the usual `brew upgrade` / `brew upgrade appkeeper`. What changed in each version is in [CHANGELOG.md](https://github.com/Duracell1989/appkeeper/blob/main/CHANGELOG.md).
 
 ---
 
@@ -85,7 +85,7 @@ Some packages publish no per-version release notes anywhere, so AppKeeper skips 
 
 While any skipped package (built-in or yours) is outdated, the archive holds one extra file, `_Skipped - no release notes.md`, listing each with its versions and the reason. If a note is missing from the folder, check that file before assuming a fetch failed.
 
-If one of them does publish notes somewhere, or a package you care about isn't resolving, please [open an issue or a pull request](https://github.com/Duracell1989/upkeepinator/issues) - that's the way the curated database grows.
+If one of them does publish notes somewhere, or a package you care about isn't resolving, please [open an issue or a pull request](https://github.com/Duracell1989/appkeeper/issues) - that's the way the curated database grows.
 
 ---
 
