@@ -35,8 +35,7 @@ jobs:
         run: swiftlint lint --strict
 
       # SonarQube Cloud: needs an org created at sonarcloud.io and a SONAR_TOKEN
-      # repo secret before this can run. Uncomment once that's set up (see plan
-      # doc: Codex/Claude/Plans/brew-notes-swift-rewrite.md, Quality stack section).
+      # repo secret before this can run. Uncomment once that's set up.
       # - name: SonarQube Cloud scan
       #   uses: SonarSource/sonarqube-scan-action@<pinned-sha> # vX (vX.Y.Z)
       #   env:

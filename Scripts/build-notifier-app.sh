@@ -1,8 +1,7 @@
 #!/bin/sh
 # Assembles UpkeepinatorNotify.app from the SwiftPM-built UpkeepinatorNotify
 # executable. SwiftPM has no native macOS app-bundle product type, so this is
-# the manual Contents/MacOS + Info.plist + icon layout, same as the Phase 8
-# spike (Codex/Claude/Plans/Projects/brew-notes-swift-rewrite.md).
+# the manual Contents/MacOS + Info.plist + icon layout.
 #
 # Local/dev use: ad-hoc signs with `codesign -s -` by default, good enough to
 # run on this machine. CI's release build instead sets CODESIGN_IDENTITY to

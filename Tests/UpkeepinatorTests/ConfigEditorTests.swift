@@ -280,9 +280,9 @@ struct ConfigEditorArchiveDirectoryTests {
     func acceptsAbsolutePath() throws {
         let (editor, store) = editor()
 
-        _ = try editor.set(key: "archiveDirectory", value: "/Volumes/Vault/Notes")
+        _ = try editor.set(key: "archiveDirectory", value: "/tmp/archive")
 
-        #expect(try store.load().archiveDirectory == "/Volumes/Vault/Notes")
+        #expect(try store.load().archiveDirectory == "/tmp/archive")
     }
 }
 
