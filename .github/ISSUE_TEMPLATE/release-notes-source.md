@@ -11,7 +11,7 @@ labels: notes-source
 
 **Where the real release notes live** (URL):
 
-**What Upkeepinator does today**
+**What AppKeeper does today**
 
 - [ ] Says "No forge repo detected"
 - [ ] Is skipped by the built-in skip list, but notes do exist

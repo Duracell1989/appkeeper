@@ -1,12 +1,12 @@
-![Upkeepinator](https://raw.githubusercontent.com/Duracell1989/upkeepinator/main/assets/icon.png)
+![AppKeeper](https://raw.githubusercontent.com/Duracell1989/upkeepinator/main/assets/icon.png)
 
-# Upkeepinator
+# AppKeeper
 
 Fetches and archives release notes for outdated Homebrew packages, so you never install an update blind.
 
 [![CI](https://github.com/Duracell1989/upkeepinator/actions/workflows/ci.yml/badge.svg)](https://github.com/Duracell1989/upkeepinator/actions/workflows/ci.yml)
 
-Upkeepinator checks `brew outdated` against a curated, in-repo database of where release notes actually live for popular Homebrew formulae and casks - GitHub/GitLab/Gitea releases, Sparkle appcasts, JetBrains, and a handful of bespoke vendor sources (Firefox, VLC, ffmpeg, .NET SDK, NSS, SQLite, Claude Desktop, Obsidian, Windows App, Android Studio, and the GNU patch reports behind `bash`/`readline`) - then archives each package's notes as one Markdown file. Designed to run unattended once a day via `launchd`.
+AppKeeper checks `brew outdated` against a curated, in-repo database of where release notes actually live for popular Homebrew formulae and casks - GitHub/GitLab/Gitea releases, Sparkle appcasts, JetBrains, and a handful of bespoke vendor sources (Firefox, VLC, ffmpeg, .NET SDK, NSS, SQLite, Claude Desktop, Obsidian, Windows App, Android Studio, and the GNU patch reports behind `bash`/`readline`) - then archives each package's notes as one Markdown file. Designed to run unattended once a day via `launchd`.
 
 ---
 
@@ -15,7 +15,7 @@ Upkeepinator checks `brew outdated` against a curated, in-repo database of where
 - Fetches release notes for outdated packages from GitHub, GitLab, Gitea, Sparkle appcasts, JetBrains, and several vendor-specific sources
 - Falls back to the cask's own installed app - its bundled `ReleaseNotes.html`, or the Sparkle feed named by its `Info.plist` - for vendors that publish no changelog anywhere else (Proton Drive, ProtonVPN, Telegram)
 - Checks more than Homebrew: set `sources` to `brew`, `dotnet` or both, and global .NET tools are compared against NuGet, with release notes from the forge their package names
-- Shows drift in the tools your repos pin: `upkeep pins` compares every `dotnet-tools.json` under your repo folders with NuGet's newest stable version (a report only, nothing is archived)
+- Shows drift in the tools your repos pin: `appkeep pins` compares every `dotnet-tools.json` under your repo folders with NuGet's newest stable version (a report only, nothing is archived)
 - Archives one Markdown file per package, named for its source (e.g. `[brew] node (formula) - 23.0.0.md`, `[dotnet] csharpier (dotnetTool) - 1.4.2.md`)
 - Prunes archives for packages that have since been upgraded or added to the skip list - always to Trash, never deleted outright
 - Skip list supports exact names and `*` globs
@@ -26,28 +26,28 @@ Upkeepinator checks `brew outdated` against a curated, in-repo database of where
 
 ## Installation
 
-Upkeepinator lives in its own tap, so the plain `brew install upkeepinator` won't find it. Either install it by its full tap-qualified name:
+AppKeeper lives in its own tap, so the plain `brew install appkeeper` won't find it. Either install it by its full tap-qualified name:
 
 ```
-brew install duracell1989/tap/upkeepinator
+brew install duracell1989/tap/appkeeper
 ```
 
 or add the tap once and use the short name from then on:
 
 ```
 brew tap duracell1989/tap
-brew install upkeepinator
+brew install appkeeper
 ```
 
-The formula is called `upkeepinator`, and the command it installs is `upkeep`, so `brew list` shows the one and `which upkeep` finds the other. The config folder carries the formula's name: `~/.config/upkeepinator/`.
+The formula is called `appkeeper`, and the command it installs is `appkeep`, so `brew list` shows the one and `which appkeep` finds the other. The config folder carries the formula's name: `~/.config/appkeeper/`.
 
-Upgrades follow the usual `brew upgrade` / `brew upgrade upkeepinator`. What changed in each version is in [CHANGELOG.md](https://github.com/Duracell1989/upkeepinator/blob/main/CHANGELOG.md).
+Upgrades follow the usual `brew upgrade` / `brew upgrade appkeeper`. What changed in each version is in [CHANGELOG.md](https://github.com/Duracell1989/upkeepinator/blob/main/CHANGELOG.md).
 
 ---
 
 ## Configuration
 
-Upkeepinator reads `~/.config/upkeepinator/config.json` on every run, and writes a default one on first run - archiving to `~/Mac Updates` until you point it somewhere else:
+AppKeeper reads `~/.config/appkeeper/config.json` on every run, and writes a default one on first run - archiving to `~/Mac Updates` until you point it somewhere else:
 
 ```json
 {
@@ -61,26 +61,26 @@ Upkeepinator reads `~/.config/upkeepinator/config.json` on every run, and writes
 
 - `archiveDirectory` - where release-note Markdown files are written; created automatically if it doesn't exist.
 - `skipList` - package names to skip; exact match or `*` glob (e.g. `"proton-*"`).
-- `sources` - which ecosystems are checked: `brew` (formulae and casks), `dotnet` (global .NET tools, `dotnet tool list -g`). Defaults to `["brew"]`, and a config without the key keeps it. Set it with `upkeep config set sources brew,dotnet`. `brew update` only runs when `brew` is enabled.
-- `dotnetRepoRoots` - folders `upkeep pins` searches for `dotnet-tools.json` (repo root or `.config/`), in each folder's children and grandchildren, which fits `Repos/<owner>/<repo>`. Empty by default, so nothing is scanned until you point it at your code folder. Absolute paths, or `~`: `upkeep config set dotnetRepoRoots ~/Repos`. Several roots are comma-separated.
+- `sources` - which ecosystems are checked: `brew` (formulae and casks), `dotnet` (global .NET tools, `dotnet tool list -g`). Defaults to `["brew"]`, and a config without the key keeps it. Set it with `appkeep config set sources brew,dotnet`. `brew update` only runs when `brew` is enabled.
+- `dotnetRepoRoots` - folders `appkeep pins` searches for `dotnet-tools.json` (repo root or `.config/`), in each folder's children and grandchildren, which fits `Repos/<owner>/<repo>`. Empty by default, so nothing is scanned until you point it at your code folder. Absolute paths, or `~`: `appkeep config set dotnetRepoRoots ~/Repos`. Several roots are comma-separated.
 - `notify` - post a desktop notification at the end of every run, including quiet ones, so an absent notification means the run did not happen. The notification carries Script Editor's name and icon; `display notification` provides no way to change either. If none appears, check System Settings > Notifications for the Script Editor entry.
 
 Edit the JSON directly, or use the CLI:
 
 ```
-upkeep config                                     # where it lives, what's in it
-upkeep config set archiveDirectory ~/Notes/Updates
-upkeep config set sources brew,dotnet
-upkeep config set dotnetRepoRoots ~/Repos
-upkeep config skip add spotify
-upkeep config skip remove spotify
+appkeep config                                     # where it lives, what's in it
+appkeep config set archiveDirectory ~/Notes/Updates
+appkeep config set sources brew,dotnet
+appkeep config set dotnetRepoRoots ~/Repos
+appkeep config skip add spotify
+appkeep config skip remove spotify
 ```
 
-Packages on the built-in list below are skipped by Upkeepinator itself, so `config skip remove` cannot un-skip them; it will say so and point you at the issue tracker.
+Packages on the built-in list below are skipped by AppKeeper itself, so `config skip remove` cannot un-skip them; it will say so and point you at the issue tracker.
 
 ### Built-in skips
 
-Some packages publish no per-version release notes anywhere, so Upkeepinator skips them without you configuring anything - `spotify`, `discord`, `whatsapp`, and the Microsoft Office casks. That list ships in the code rather than in your config file, so it can be corrected in a release instead of being frozen on the day you installed. `upkeep config` prints it.
+Some packages publish no per-version release notes anywhere, so AppKeeper skips them without you configuring anything - `spotify`, `discord`, `whatsapp`, and the Microsoft Office casks. That list ships in the code rather than in your config file, so it can be corrected in a release instead of being frozen on the day you installed. `appkeep config` prints it.
 
 While any skipped package (built-in or yours) is outdated, the archive holds one extra file, `_Skipped - no release notes.md`, listing each with its versions and the reason. If a note is missing from the folder, check that file before assuming a fetch failed.
 
@@ -93,7 +93,7 @@ If one of them does publish notes somewhere, or a package you care about isn't r
 Run with no arguments:
 
 ```
-upkeep
+appkeep
 ```
 
 It checks `brew outdated`, lists what's outdated, fetches release notes for anything new, archives them, and prunes stale entries:
@@ -119,7 +119,7 @@ A `Moved to Trash` block appears whenever archived notes are pruned - because th
 ### Pins
 
 ```
-upkeep pins
+appkeep pins
 ```
 
 Lists each .NET tool pinned in a repo's `dotnet-tools.json`, the newest stable version on NuGet, and which repos are behind:
@@ -145,7 +145,7 @@ It is a report, not part of the daily run: a pin is a decision, cleared by a pul
 Homebrew's metadata is only as fresh as the last `brew update`, so an unattended daily job wants `--update`:
 
 ```
-upkeep --update
+appkeep --update
 ```
 
 That makes the whole workflow one command - no shell wrapper needed around `brew update` and `brew outdated`.
