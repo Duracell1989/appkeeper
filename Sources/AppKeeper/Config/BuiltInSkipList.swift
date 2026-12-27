@@ -4,7 +4,7 @@
 enum BuiltInSkipList {
     /// Printed wherever a built-in bites, since a user cannot override the list
     /// locally - a fix has to ship in a release.
-    static let issuesURL = "https://github.com/Duracell1989/upkeepinator/issues"
+    static let issuesURL = "https://github.com/Duracell1989/appkeeper/issues"
 
     struct Entry: Sendable, Equatable {
         let pattern: String

@@ -5,7 +5,7 @@ import ArgumentParser
 struct AppKeepCommand: ParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "appkeep",
-        abstract: "Fetch and archive release notes for outdated Homebrew packages.",
+        abstract: "Fetch release notes for outdated Homebrew packages and .NET tools, and upgrade them on request.",
         discussion: """
             Run with no subcommand to list what's outdated and archive release notes for \
             anything new. The config file is created on first run; `appkeep config` \
@@ -13,7 +13,7 @@ struct AppKeepCommand: ParsableCommand {
             tools pinned in your repos with the newest on NuGet. `appkeep up` upgrades \
             what is outdated and `appkeep tidy` cleans up after it.
             """,
-        version: "0.23.0",
+        version: "0.24.0",
         subcommands: [ConfigCommand.self, PinsCommand.self, UpCommand.self, TidyCommand.self]
     )
 

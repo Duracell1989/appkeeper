@@ -302,7 +302,7 @@ struct ConfigEditorBuiltInVerbTests {
         let message = try editor.removeSkip("spotify")
 
         #expect(message.contains("AppKeeper itself"))
-        #expect(message.contains("github.com/Duracell1989/upkeepinator/issues"))
+        #expect(message.contains("github.com/Duracell1989/appkeeper/issues"))
         #expect(store.saveCount == 0)
     }
 
