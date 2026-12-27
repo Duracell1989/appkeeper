@@ -28,10 +28,10 @@ struct ConfigRepoRootsTests {
     func setRoots() throws {
         let (editor, store) = editor()
 
-        let message = try editor.set(key: "dotnetRepoRoots", value: "/Volumes/Vault/Development/Repos, /tmp/other")
+        let message = try editor.set(key: "dotnetRepoRoots", value: "/tmp/repos, /tmp/other")
 
-        #expect(try store.load().dotnetRepoRoots == ["/Volumes/Vault/Development/Repos", "/tmp/other"])
-        #expect(message == "dotnetRepoRoots = /Volumes/Vault/Development/Repos, /tmp/other")
+        #expect(try store.load().dotnetRepoRoots == ["/tmp/repos", "/tmp/other"])
+        #expect(message == "dotnetRepoRoots = /tmp/repos, /tmp/other")
     }
 
     @Test("a leading ~ is expanded before it is stored")
