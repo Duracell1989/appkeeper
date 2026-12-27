@@ -71,4 +71,29 @@ struct CommandDispatchTests {
             return
         }
     }
+
+    /// Falling through to the root command would run a notes sync instead of
+    /// the upgrade the user asked for.
+    @Test("up dispatches to its own case with its flags intact")
+    func upYieldsUpCommand() throws {
+        let parsed = try AppKeepCommand.parseAsRoot(["up", "--yes", "--dry-run"])
+
+        guard case .up(let up) = CommandDispatch.dispatch(for: parsed) else {
+            Issue.record("expected the up command")
+            return
+        }
+        #expect(up.yes)
+        #expect(up.dryRun)
+    }
+
+    @Test("tidy dispatches to its own case with its flags intact")
+    func tidyYieldsTidyCommand() throws {
+        let parsed = try AppKeepCommand.parseAsRoot(["tidy", "--dry-run"])
+
+        guard case .tidy(let tidy) = CommandDispatch.dispatch(for: parsed) else {
+            Issue.record("expected the tidy command")
+            return
+        }
+        #expect(tidy.dryRun)
+    }
 }

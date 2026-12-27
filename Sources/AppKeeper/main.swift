@@ -7,8 +7,10 @@ import Foundation
 // it already has.
 let command: AppKeepCommand
 var runPins = false
+var maintenanceDispatch: CommandDispatch.Dispatch?
 do {
-    switch CommandDispatch.dispatch(for: try AppKeepCommand.parseAsRoot()) {
+    let dispatched = CommandDispatch.dispatch(for: try AppKeepCommand.parseAsRoot())
+    switch dispatched {
     case .auxiliary(var auxiliary):
         // Running it throws the help request, which `exit(withError:)` renders
         // and exits 0 on. `validate()` first, matching the order
@@ -21,6 +23,9 @@ do {
     case .pins:
         command = AppKeepCommand()
         runPins = true
+    case .up, .tidy:
+        command = AppKeepCommand()
+        maintenanceDispatch = dispatched
     }
 } catch {
     AppKeepCommand.exit(withError: error)
@@ -78,6 +83,29 @@ if runPins {
     AppKeepCommand.exit()
 }
 
+let httpFetcher = URLSessionHTTPFetcher()
+let providers: [OutdatedProvider] = config.sources.map { source in
+    switch source {
+    case .brew: BrewOutdatedProvider(client: brewClient)
+    case .dotnet: DotnetToolProvider(lister: ProcessDotnetToolLister(), httpFetcher: httpFetcher)
+    }
+}
+
+// `up` and `tidy` change the system instead of archiving notes, so they exit
+// before the update, the sync and the banner. Neither runs `brew update`:
+// `appkeep --update` is the step that refreshes and shows the notes first.
+if let maintenanceDispatch {
+    let maintenance = Maintenance(runner: ProcessCommandRunner(), output: { print($0) }, readAnswer: { readLine() })
+    let succeeded: Bool
+    switch maintenanceDispatch {
+    case .up(let up): succeeded = await maintenance.up(up, providers: providers)
+    case .tidy(let tidy): succeeded = maintenance.tidy(tidy, sources: config.sources)
+    default: succeeded = true
+    }
+    if succeeded { AppKeepCommand.exit() }
+    AppKeepCommand.exit(withError: ExitCode.failure)
+}
+
 // `brew update` only refreshes Homebrew's own metadata, so it is pointless
 // (and a needless network call) when brew is not an enabled source.
 if command.update, config.sources.contains(.brew) {
@@ -92,7 +120,6 @@ if command.update, config.sources.contains(.brew) {
     print("")
 }
 
-let httpFetcher = URLSessionHTTPFetcher()
 let database = ResolutionDatabase.live
 
 // Config-map vendor classes first, then the bespoke vendor one-offs, then
@@ -100,12 +127,6 @@ let database = ResolutionDatabase.live
 // within each group is irrelevant - every `canHandle` is an exact, mutually
 // exclusive match - but the last entry is the one broad predicate, so it has
 // to stay last: anything it moves ahead of, it would hijack.
-let providers: [OutdatedProvider] = config.sources.map { source in
-    switch source {
-    case .brew: BrewOutdatedProvider(client: brewClient)
-    case .dotnet: DotnetToolProvider(lister: ProcessDotnetToolLister(), httpFetcher: httpFetcher)
-    }
-}
 let sync = BrewNotesSync(
     providers: providers,
     archiveStore: FileArchiveStore(directory: URL(fileURLWithPath: config.archiveDirectory)),

@@ -10,10 +10,11 @@ struct AppKeepCommand: ParsableCommand {
             Run with no subcommand to list what's outdated and archive release notes for \
             anything new. The config file is created on first run; `appkeep config` \
             shows where it lives and what's in it. `appkeep pins` compares the dotnet \
-            tools pinned in your repos with the newest on NuGet.
+            tools pinned in your repos with the newest on NuGet. `appkeep up` upgrades \
+            what is outdated and `appkeep tidy` cleans up after it.
             """,
         version: "0.23.0",
-        subcommands: [ConfigCommand.self, PinsCommand.self]
+        subcommands: [ConfigCommand.self, PinsCommand.self, UpCommand.self, TidyCommand.self]
     )
 
     @Flag(
