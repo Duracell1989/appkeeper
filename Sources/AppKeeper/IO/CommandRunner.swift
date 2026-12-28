@@ -12,12 +12,21 @@ protocol CommandRunning: Sendable {
 struct ProcessCommandRunner: CommandRunning {
     private let brewPath: String
     private let dotnetPath: String
+    private let flushOutput: @Sendable () -> Void
 
     /// Absolute paths, never a PATH lookup, matching `ProcessBrewClient` and
     /// `ProcessDotnetToolLister`.
-    init(brewPath: String = "/opt/homebrew/bin/brew", dotnetPath: String = "/usr/local/share/dotnet/dotnet") {
+    /// `flushOutput` defaults to flushing every C output stream: `print`
+    /// buffers whenever stdout is not a terminal, and the child writes straight
+    /// to the inherited descriptor, so anything not flushed first lands after it.
+    init(
+        brewPath: String = "/opt/homebrew/bin/brew",
+        dotnetPath: String = "/usr/local/share/dotnet/dotnet",
+        flushOutput: @escaping @Sendable () -> Void = { fflush(nil) }
+    ) {
         self.brewPath = brewPath
         self.dotnetPath = dotnetPath
+        self.flushOutput = flushOutput
     }
 
     func run(_ step: MaintenanceStep) throws -> Int32 {
@@ -32,6 +41,7 @@ struct ProcessCommandRunner: CommandRunning {
         environment["PATH"] = "/opt/homebrew/bin:/usr/local/bin:" + (environment["PATH"] ?? "")
         process.environment = environment
 
+        flushOutput()
         try process.run()
         process.waitUntilExit()
         return process.terminationStatus

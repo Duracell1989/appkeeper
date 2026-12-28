@@ -8,6 +8,10 @@ The release workflow reads the section matching the tag it is building, and fail
 
 ## [Unreleased]
 
+### Fixed
+
+- `up` and `tidy` print each step's `==>` header before the command's own output when stdout is not a terminal (a pipe, the watch job's log). Before, every header came out after the commands had finished.
+
 ## [0.24.0] - 2026-12-27
 
 ### Added
