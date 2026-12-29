@@ -10,6 +10,10 @@ The release workflow reads the section matching the tag it is building, and fail
 
 ## [0.24.2] - 2026-12-29
 
+### Changed
+
+- The release now ships `appkeep` prebuilt: a universal binary (Apple silicon and Intel), signed with the Developer ID and notarized, attached as `appkeep-<version>-universal.tar.gz`. The Homebrew formula installs it instead of building from source, so installing or upgrading needs no Xcode.
+
 ### Fixed
 
 - Works on Intel Macs: the Homebrew prefix is detected (`/opt/homebrew`, then `/usr/local`) instead of always calling `/opt/homebrew/bin/brew`, which made every brew call fail there. The notifier app is still Apple silicon only.
