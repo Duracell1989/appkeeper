@@ -20,7 +20,8 @@ enum MaintenancePlan {
     /// Upgrades exactly the packages that were listed and confirmed, not
     /// everything `brew upgrade --greedy` would pick up on its own: what the
     /// user said yes to is what runs. Formulae and casks get separate calls so
-    /// a formula and a cask sharing a name cannot be confused.
+    /// a formula and a cask sharing a name cannot be confused. `--yes`: the
+    /// user already confirmed the list, and in a terminal Homebrew 7 asks again.
     static func upgrade(_ packages: [OutdatedPackageInfo]) -> [MaintenanceStep] {
         // Tap-qualified, so a tapped formula can't be shadowed by a core one.
         let formulae = packages.filter { $0.kind == .formula }.map(\.fullName)
@@ -29,12 +30,12 @@ enum MaintenancePlan {
 
         var steps: [MaintenanceStep] = []
         if !formulae.isEmpty {
-            steps.append(MaintenanceStep(tool: .brew, arguments: ["upgrade", "--formula", "--"] + formulae))
+            steps.append(MaintenanceStep(tool: .brew, arguments: ["upgrade", "--formula", "--yes", "--"] + formulae))
         }
         if !casks.isEmpty {
             // `--greedy`: the listing came from `brew outdated --greedy`, so
             // auto-updating casks are in it and must not be skipped here.
-            steps.append(MaintenanceStep(tool: .brew, arguments: ["upgrade", "--cask", "--greedy", "--"] + casks))
+            steps.append(MaintenanceStep(tool: .brew, arguments: ["upgrade", "--cask", "--greedy", "--yes", "--"] + casks))
         }
         if !formulae.isEmpty || !casks.isEmpty {
             steps.append(MaintenanceStep(tool: .brew, arguments: ["doctor"], advisory: true))

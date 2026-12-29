@@ -23,6 +23,42 @@ import Testing
         #expect(try String(contentsOf: log, encoding: .utf8) == "flush\nchild\n")
     }
 
+    /// `Process` starts its child in a new process group. The terminal then
+    /// belongs to our group, not the child's, so the first prompt the child
+    /// reads (brew's own [y/n], sudo's password) stops it with SIGTTIN and
+    /// `appkeep up` hangs. The child has to stay in our group.
+    @Test func runsTheChildInOurProcessGroup() throws {
+        let log = FileManager.default.temporaryDirectory
+            .appendingPathComponent("appkeeper-pgid-\(UUID().uuidString).log")
+        defer { try? FileManager.default.removeItem(at: log) }
+
+        let runner = ProcessCommandRunner(brewPath: "/bin/sh", dotnetPath: "/bin/sh") {}
+        let status = try runner.run(MaintenanceStep(tool: .brew, arguments: ["-c", "ps -o pgid= -p $$ > '\(log.path)'"]))
+
+        #expect(status == 0)
+        let childGroup = try String(contentsOf: log, encoding: .utf8).trimmingCharacters(in: .whitespacesAndNewlines)
+        #expect(childGroup == String(getpgrp()))
+    }
+
+    @Test func runsTheChildFromTheHomeDirectory() throws {
+        let log = FileManager.default.temporaryDirectory
+            .appendingPathComponent("appkeeper-cwd-\(UUID().uuidString).log")
+        defer { try? FileManager.default.removeItem(at: log) }
+
+        let runner = ProcessCommandRunner(brewPath: "/bin/sh", dotnetPath: "/bin/sh") {}
+        _ = try runner.run(MaintenanceStep(tool: .dotnet, arguments: ["-c", "pwd -P > '\(log.path)'"]))
+
+        let home = FileManager.default.homeDirectoryForCurrentUser.resolvingSymlinksInPath().path
+        #expect(try String(contentsOf: log, encoding: .utf8) == home + "\n")
+    }
+
+    @Test func throwsWhenTheExecutableCannotStart() {
+        let runner = ProcessCommandRunner(brewPath: "/nonexistent/brew", dotnetPath: "/nonexistent/dotnet") {}
+        #expect(throws: (any Error).self) {
+            try runner.run(MaintenanceStep(tool: .brew, arguments: ["--version"]))
+        }
+    }
+
     @Test func returnsTheChildsExitStatus() throws {
         let runner = ProcessCommandRunner(brewPath: "/bin/sh", dotnetPath: "/bin/sh") {}
         #expect(try runner.run(MaintenanceStep(tool: .dotnet, arguments: ["-c", "exit 3"])) == 3)

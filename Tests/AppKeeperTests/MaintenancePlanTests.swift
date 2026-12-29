@@ -16,8 +16,8 @@ struct MaintenancePlanTests {
 
         #expect(
             steps == [
-                "brew upgrade --formula -- duracell1989/tap/appkeeper ffmpeg",
-                "brew upgrade --cask --greedy -- firefox",
+                "brew upgrade --formula --yes -- duracell1989/tap/appkeeper ffmpeg",
+                "brew upgrade --cask --greedy --yes -- firefox",
                 "brew doctor",
                 "dotnet tool update --global csharpier",
             ])
