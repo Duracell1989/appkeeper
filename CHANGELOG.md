@@ -8,6 +8,8 @@ The release workflow reads the section matching the tag it is building, and fail
 
 ## [Unreleased]
 
+## [0.24.1] - 2026-12-29
+
 ### Fixed
 
 - `up` no longer hangs at a prompt from the command it runs (brew's own confirmation, or a sudo password for a cask). The command now runs in the terminal's foreground process group instead of a group of its own, where reading the answer stopped it.
