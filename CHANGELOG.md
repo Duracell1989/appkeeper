@@ -8,6 +8,12 @@ The release workflow reads the section matching the tag it is building, and fail
 
 ## [Unreleased]
 
+## [0.24.2] - 2026-12-29
+
+### Fixed
+
+- Works on Intel Macs: the Homebrew prefix is detected (`/opt/homebrew`, then `/usr/local`) instead of always calling `/opt/homebrew/bin/brew`, which made every brew call fail there. The notifier app is still Apple silicon only.
+
 ## [0.24.1] - 2026-12-29
 
 ### Fixed
