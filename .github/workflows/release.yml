@@ -47,10 +47,9 @@ jobs:
           cat release-notes.md
 
       # AppKeeperNotify.app - the resident notification agent the appkeeper-notifier cask installs.
-      # Unlike `appkeep` itself (build-from-source, never quarantined), a
-      # cask ships a *downloaded* prebuilt binary, which Gatekeeper quarantines
-      # on arrival - it must be signed with a real Developer ID and notarized
-      # before that download ever happens.
+      # A cask download is quarantined on arrival, so the app must be signed
+      # with a real Developer ID and notarized, and stapled, before that
+      # download ever happens.
       - name: Import the Developer ID Application certificate
         env:
           CERT_P12_BASE64: ${{ secrets.DEVELOPER_ID_CERT_P12 }}
@@ -66,7 +65,7 @@ jobs:
           security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$keychain_password" build.keychain
           rm cert.p12
 
-      - name: Build and sign AppKeeperNotify.app
+      - name: Find the Developer ID Application identity
         run: |
           identity="$(security find-identity -v -p codesigning build.keychain \
             | grep 'Developer ID Application' | head -1 \
@@ -75,7 +74,42 @@ jobs:
             echo "No Developer ID Application identity found in build.keychain."
             exit 1
           fi
-          CODESIGN_IDENTITY="$identity" ./Scripts/build-notifier-app.sh
+          echo "SIGNING_IDENTITY=$identity" >> "$GITHUB_ENV"
+
+      # `appkeep` ships prebuilt as well (since 0.24.2), so installing or
+      # upgrading it needs no Xcode on the user's Mac: one universal binary for
+      # Apple silicon and Intel. Signed with hardened runtime and a secure
+      # timestamp, and notarized so Gatekeeper accepts it even if a download
+      # ever arrives quarantined. A bare binary cannot be stapled; Gatekeeper
+      # looks the ticket up online.
+      - name: Build, sign and notarize appkeep (universal)
+        env:
+          APPLE_NOTARIZATION_KEY_ID: ${{ secrets.APPLE_NOTARIZATION_KEY_ID }}
+          APPLE_NOTARIZATION_ISSUER_ID: ${{ secrets.APPLE_NOTARIZATION_ISSUER_ID }}
+          APPLE_NOTARIZATION_KEY_P8: ${{ secrets.APPLE_NOTARIZATION_KEY_P8 }}
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          swift build -c release --product appkeep --arch arm64 --arch x86_64
+          bin_path="$(swift build -c release --product appkeep --arch arm64 --arch x86_64 --show-bin-path)"
+          for arch in arm64 x86_64; do lipo -verify_arch "$arch" "$bin_path/appkeep"; done
+          [ "$("$bin_path/appkeep" --version)" = "$tag" ]
+          rm -rf .build/cli && mkdir -p .build/cli
+          cp "$bin_path/appkeep" .build/cli/appkeep
+          codesign --force --options runtime --timestamp -s "$SIGNING_IDENTITY" .build/cli/appkeep
+          codesign --verify --strict --verbose=2 .build/cli/appkeep
+          echo "$APPLE_NOTARIZATION_KEY_P8" | base64 --decode > AuthKey.p8
+          ditto -c -k .build/cli appkeep-notarize.zip
+          xcrun notarytool submit appkeep-notarize.zip \
+            --key AuthKey.p8 \
+            --key-id "$APPLE_NOTARIZATION_KEY_ID" \
+            --issuer "$APPLE_NOTARIZATION_ISSUER_ID" \
+            --wait
+          rm AuthKey.p8 appkeep-notarize.zip
+          tar -czf "appkeep-$tag-universal.tar.gz" -C .build/cli appkeep
+          echo "CLI_ASSET=appkeep-$tag-universal.tar.gz" >> "$GITHUB_ENV"
+
+      - name: Build and sign AppKeeperNotify.app
+        run: CODESIGN_IDENTITY="$SIGNING_IDENTITY" ./Scripts/build-notifier-app.sh
 
       - name: Notarize and staple AppKeeperNotify.app
         env:
@@ -136,10 +170,10 @@ jobs:
               --generate-notes
           fi
 
-      - name: Upload AppKeeperNotify.zip
+      - name: Upload AppKeeperNotify.zip and the appkeep tarball
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$GITHUB_REF_NAME" AppKeeperNotify.zip --clobber
+        run: gh release upload "$GITHUB_REF_NAME" AppKeeperNotify.zip "$CLI_ASSET" --clobber
 
       # Deliberately not a check on the API's `assets` array: that array read
       # empty for v0.12.0 and v0.12.1 while the files downloaded fine, which is
@@ -148,20 +182,22 @@ jobs:
       # comparing checksums proves the bytes survived the round trip, which a
       # name match cannot - a truncated or zero-byte upload still has the right
       # name, and would fail for users as a sha256 mismatch in the cask.
-      - name: Verify the uploaded zip matches the one that was built
+      - name: Verify the uploaded assets match the ones that were built
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           rm -rf verify && mkdir verify
-          gh release download "$GITHUB_REF_NAME" --pattern AppKeeperNotify.zip --dir verify
-          built="$(shasum -a 256 AppKeeperNotify.zip | cut -d" " -f1)"
-          fetched="$(shasum -a 256 verify/AppKeeperNotify.zip | cut -d" " -f1)"
-          echo "built:   $built"
-          echo "fetched: $fetched"
-          if [ "$built" != "$fetched" ]; then
-            echo "The uploaded asset does not match the built zip."
-            exit 1
-          fi
+          for asset in AppKeeperNotify.zip "$CLI_ASSET"; do
+            gh release download "$GITHUB_REF_NAME" --pattern "$asset" --dir verify
+            built="$(shasum -a 256 "$asset" | cut -d" " -f1)"
+            fetched="$(shasum -a 256 "verify/$asset" | cut -d" " -f1)"
+            echo "$asset built:   $built"
+            echo "$asset fetched: $fetched"
+            if [ "$built" != "$fetched" ]; then
+              echo "The uploaded $asset does not match the one that was built."
+              exit 1
+            fi
+          done
           rm -rf verify
 
       - name: Publish the release
@@ -172,9 +208,11 @@ jobs:
       # The URL the cask actually resolves. A draft's asset is not served here
       # at all, so this can only run after publishing - it is the last gate, not
       # the one that protects the draft.
-      - name: Verify the published download URL serves the zip
+      - name: Verify the published download URLs serve the assets
         run: |
-          url="https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/AppKeeperNotify.zip"
-          status="$(curl -sL -o /dev/null -w "%{http_code}" "$url")"
-          echo "$url -> $status"
-          [ "$status" = "200" ]
+          for asset in AppKeeperNotify.zip "$CLI_ASSET"; do
+            url="https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/$asset"
+            status="$(curl -sL -o /dev/null -w "%{http_code}" "$url")"
+            echo "$url -> $status"
+            [ "$status" = "200" ]
+          done
