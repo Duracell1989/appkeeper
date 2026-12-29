@@ -41,7 +41,7 @@ struct MaintenanceTests {
         #expect(succeeded)
         #expect(terminal.asked == 1)
         #expect(terminal.lines.contains("Upgrade these 2 packages? [y/N]"))
-        #expect(runner.ran == ["brew upgrade --formula -- ffmpeg", "brew doctor", "dotnet tool update --global csharpier"])
+        #expect(runner.ran == ["brew upgrade --formula --yes -- ffmpeg", "brew doctor", "dotnet tool update --global csharpier"])
     }
 
     @Test("up upgrades nothing unless the answer is yes", arguments: [nil, "", "n", "no", "yess"] as [String?])
@@ -78,7 +78,7 @@ struct MaintenanceTests {
         #expect(succeeded)
         #expect(terminal.asked == 0)
         #expect(runner.ran.isEmpty)
-        #expect(terminal.lines.suffix(3) == ["  brew upgrade --formula -- ffmpeg", "  brew doctor", "  dotnet tool update --global csharpier"])
+        #expect(terminal.lines.suffix(3) == ["  brew upgrade --formula --yes -- ffmpeg", "  brew doctor", "  dotnet tool update --global csharpier"])
     }
 
     @Test("nothing outdated asks nothing")
@@ -106,7 +106,7 @@ struct MaintenanceTests {
 
         #expect(succeeded)
         #expect(terminal.lines.contains { $0.hasPrefix("dotnet: could not list what is outdated") })
-        #expect(runner.ran == ["brew upgrade --formula -- ffmpeg", "brew doctor"])
+        #expect(runner.ran == ["brew upgrade --formula --yes -- ffmpeg", "brew doctor"])
     }
 
     @Test("every source failing fails the run without upgrading anything")
@@ -123,13 +123,13 @@ struct MaintenanceTests {
     @Test("a failed upgrade fails the run and is reported")
     func upFailureReported() async throws {
         let runner = FakeCommandRunner()
-        runner.statuses = ["brew upgrade --formula -- ffmpeg": 1]
+        runner.statuses = ["brew upgrade --formula --yes -- ffmpeg": 1]
         let terminal = Terminal()
 
         let succeeded = await maintenance(runner, terminal).up(try upCommand(["--yes"]), providers: providers())
 
         #expect(!succeeded)
-        #expect(terminal.lines.last == "Failed: brew upgrade --formula -- ffmpeg")
+        #expect(terminal.lines.last == "Failed: brew upgrade --formula --yes -- ffmpeg")
     }
 
     @Test("tidy runs autoremove and cleanup without asking")

@@ -8,6 +8,12 @@ The release workflow reads the section matching the tag it is building, and fail
 
 ## [Unreleased]
 
+### Fixed
+
+- `up` no longer hangs at a prompt from the command it runs (brew's own confirmation, or a sudo password for a cask). The command now runs in the terminal's foreground process group instead of a group of its own, where reading the answer stopped it.
+- `up` passes `--yes` to `brew upgrade`: the list was already confirmed, and in a terminal Homebrew 7 asked a second time.
+- `up` and `tidy` print each step's `==>` header before the command's own output when stdout is not a terminal (a pipe, the watch job's log). Before, every header came out after the commands had finished.
+
 ## [0.24.0] - 2026-12-27
 
 ### Added
