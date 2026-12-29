@@ -91,7 +91,13 @@ jobs:
           tag="${GITHUB_REF_NAME#v}"
           swift build -c release --product appkeep --arch arm64 --arch x86_64
           bin_path="$(swift build -c release --product appkeep --arch arm64 --arch x86_64 --show-bin-path)"
-          for arch in arm64 x86_64; do lipo -verify_arch "$arch" "$bin_path/appkeep"; done
+          # `lipo -archs`, not `-verify_arch`: the argument order of the latter
+          # differs between Xcode versions (26 wants the file first, 27 last).
+          archs="$(lipo -archs "$bin_path/appkeep")"
+          echo "archs: $archs"
+          for arch in arm64 x86_64; do
+            case " $archs " in *" $arch "*) ;; *) echo "Missing $arch slice."; exit 1 ;; esac
+          done
           [ "$("$bin_path/appkeep" --version)" = "$tag" ]
           rm -rf .build/cli && mkdir -p .build/cli
           cp "$bin_path/appkeep" .build/cli/appkeep
