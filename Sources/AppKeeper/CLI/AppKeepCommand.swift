@@ -13,7 +13,7 @@ struct AppKeepCommand: ParsableCommand {
             tools pinned in your repos with the newest on NuGet. `appkeep up` upgrades \
             what is outdated and `appkeep tidy` cleans up after it.
             """,
-        version: "0.24.1",
+        version: "0.24.2",
         subcommands: [ConfigCommand.self, PinsCommand.self, UpCommand.self, TidyCommand.self]
     )
 

@@ -64,7 +64,8 @@ do {
     AppKeepCommand.exit(withError: ExitCode.failure)
 }
 
-let brewClient = ProcessBrewClient()
+let brewPrefix = HomebrewPrefix.detect()
+let brewClient = ProcessBrewClient(brewPath: HomebrewPrefix.brewPath(prefix: brewPrefix))
 let logger = StderrLogger()
 
 // A report, not a sync: it reads the config for the roots and exits before any
@@ -95,7 +96,9 @@ let providers: [OutdatedProvider] = config.sources.map { source in
 // before the update, the sync and the banner. Neither runs `brew update`:
 // `appkeep --update` is the step that refreshes and shows the notes first.
 if let maintenanceDispatch {
-    let maintenance = Maintenance(runner: ProcessCommandRunner(), output: { print($0) }, readAnswer: { readLine() })
+    let maintenance = Maintenance(
+        runner: ProcessCommandRunner(brewPath: HomebrewPrefix.brewPath(prefix: brewPrefix)),
+        output: { print($0) }, readAnswer: { readLine() })
     let succeeded: Bool
     switch maintenanceDispatch {
     case .up(let up): succeeded = await maintenance.up(up, providers: providers)
@@ -155,7 +158,10 @@ let sync = BrewNotesSync(
         LogiOptionsPlusReleaseNotes(httpFetcher: httpFetcher, database: database),
         ForgeReleases(httpFetcher: httpFetcher, database: database),
         GitLabReleases(httpFetcher: httpFetcher, database: database),
-        AppBundleReleaseNotes(locator: CaskroomAppBundleLocator(), httpFetcher: httpFetcher),
+        AppBundleReleaseNotes(
+            locator: CaskroomAppBundleLocator(caskroomPath: HomebrewPrefix.caskroomPath(prefix: brewPrefix)),
+            httpFetcher: httpFetcher
+        ),
     ]),
     config: config,
     logger: logger
